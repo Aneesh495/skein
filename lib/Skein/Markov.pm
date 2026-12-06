@@ -19,15 +19,21 @@ sub new {
     my $p = matrix($transitions);
     die "Markov transition dimensions mismatch\n" unless @$p == @$states
         && @{$p->[0]} == @$states;
+    my @outgoing;
     for my $row (@$p) {
+        my @edges;
         my $sum = zero();
-        for my $value (@$row) {
+        for my $to (0 .. $#$row) {
+            my $value = $row->[$to];
             probability($value);
+            next if is_zero($value);
+            push @edges, [$to, $value];
             $sum = add($sum, $value);
         }
         die "Markov transition row is not stochastic\n" unless compare($sum, 1) == 0;
+        push @outgoing, \@edges;
     }
-    return bless {states => [@$states], index => \%index, transitions => $p,
+    return bless {states => [@$states], index => \%index, transitions => $p, outgoing => \@outgoing,
         max_steps => integer($options{max_steps} // 256, 'Markov step limit', 0, 4096)}, $class;
 }
 
@@ -59,8 +65,9 @@ sub _step {
     my @next = map { zero() } @{$self->{states}};
     for my $from (0 .. $#$distribution) {
         next if is_zero($distribution->[$from]);
-        for my $to (0 .. $#next) {
-            $next[$to] = add($next[$to], mul($distribution->[$from], $self->{transitions}[$from][$to]));
+        for my $edge (@{$self->{outgoing}[$from]}) {
+            my ($to, $weight) = @$edge;
+            $next[$to] = add($next[$to], mul($distribution->[$from], $weight));
         }
     }
     return \@next;
