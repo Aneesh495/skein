@@ -19,4 +19,17 @@ is(scalar @{$branch->communicating_classes}, 3, 'communicating classes');
 ok(!eval { $branch->stationary; 1 }, 'nonunique stationary distribution rejected');
 ok(!eval { Skein::Markov->new(['a'], [['1/2']]); 1 }, 'nonstochastic row rejected');
 ok(!eval { $chain->distribution(1000); 1 }, 'horizon bound');
+my $sparse = Skein::Markov->new([qw(a b c d)], [
+    [0, '1/2', 0, '1/2'], [0, 0, 1, 0], [0, 0, 1, 0], [1, 0, 0, 0],
+]);
+is_deeply($sparse->trajectory(2), [
+    {time => 0, distribution => {a => '1', b => '0', c => '0', d => '0'}},
+    {time => 1, distribution => {a => '0', b => '1/2', c => '0', d => '1/2'}},
+    {time => 2, distribution => {a => '1/2', b => '0', c => '1/2', d => '0'}},
+], 'sparse trajectory preserves destination indices and exact fractions');
+is_deeply($sparse->transitions, [
+    ['0', '1/2', '0', '1/2'], ['0', '0', '1', '0'], ['0', '0', '1', '0'], ['1', '0', '0', '0'],
+], 'public transitions still return the dense matrix');
+is($sparse->first_passage(['c'], 3)->{cumulative}, '1/2', 'sparse first passage removes target mass');
+
 done_testing;
