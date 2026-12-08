@@ -124,7 +124,7 @@ sub _query {
 
 sub _output {
     my ($data, $options, $text) = @_;
-    if ($options->{out}) {
+    if (defined $options->{out}) {
         ref($data) ? write_json($options->{out}, $data) : write_text($options->{out}, $data);
     }
     if ($options->{json} && ref($data)) {
