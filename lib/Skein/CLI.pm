@@ -334,6 +334,7 @@ sub main {
     my $command = @arguments ? $arguments[0] : 'help';
     my $ok = eval {
         my $options = _options(\@arguments);
+        $command = $arguments[0] // 'help';
         $class->_run(\@arguments, $options);
         1;
     };
