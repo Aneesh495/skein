@@ -73,6 +73,14 @@ write_text("$dir/impossible.sk",'noise u ~ 0; query q = P(1) given(u);');
 ($code,$out,$err)=invoke('run',"$dir/impossible.sk");
 is($code,4,'impossible evidence exit contract');
 is($out,'','impossible query does not emit a result');
+for my $args (
+    ['verify','examples/rack.sk',"$dir/missing.json",'--json'],
+    ['--json','verify','examples/rack.sk',"$dir/missing.json"]) {
+    my ($status,$stdout,$stderr)=invoke(@$args);
+    is($status,5,'verification failure status is independent of option order');
+    is($stdout,'','failed verification does not emit a successful result');
+    like($stderr,qr/missing[.]json/,'failed verification names the missing certificate');
+}
 my $binary=File::Spec->rel2abs('bin/skein');
 my $example=File::Spec->rel2abs('examples/rack.sk');
 my $previous=getcwd;
