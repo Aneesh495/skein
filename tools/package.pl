@@ -7,6 +7,7 @@ use lib "$FindBin::Bin/../lib";
 use Archive::Tar;
 use File::Find qw(find);
 use File::Spec;
+use File::Temp qw(tempfile);
 use Digest::SHA qw(sha256_hex);
 use Getopt::Long qw(GetOptions);
 use Skein;
@@ -50,9 +51,11 @@ for my $path (@files) {
 }
 write_text('.runtime/package-ready','');
 my $output=".runtime/$prefix.tar.gz";
-$archive->write($output,COMPRESS_GZIP) or die "cannot write release archive\n";
+my ($pending, $temporary)=tempfile('.skein-release-XXXXXXXX', DIR=>'.runtime', UNLINK=>1);
+close $pending or die "cannot close release staging file: $!\n";
+$archive->write($temporary,COMPRESS_GZIP) or die "cannot write release archive\n";
 my $checked=Archive::Tar->new;
-$checked->read($output,COMPRESS_GZIP) or die "cannot reopen release archive\n";
+$checked->read($temporary,COMPRESS_GZIP) or die "cannot reopen release archive\n";
 my @expected=map { "$prefix/$_" } @files;
 my @actual=sort $checked->list_files;
 die "release archive inventory mismatch\n" unless join("\n",@actual) eq join("\n",@expected);
@@ -60,6 +63,8 @@ for my $record (@records) {
     my $bytes=$checked->get_content("$prefix/$record->{path}");
     die "release archive byte mismatch\n" unless sha256_hex($bytes) eq $record->{sha256};
 }
+chmod(0666 & ~umask(),$temporary) or die "cannot set release archive permissions: $!\n";
+rename $temporary,$output or die "cannot publish release archive: $!\n";
 write_json('.runtime/package.json',{passed=>1,archive=>$output,files=>scalar @files,
     file_records=>\@records,method=>'Every archived byte stream and path compared with source.'});
 print "Verified release archive: $output\n";
