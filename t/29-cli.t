@@ -37,7 +37,7 @@ like($out,qr/ = 0/,'manual contradiction probability');
 is($code,2,'missing file error');
 ($code,$out,$err) = invoke('--version');
 is($code,0,'global version option');
-like($out,qr/skein 0\.1\.0/,'version displayed');
+like($out,qr/skein 0\.1\.1/,'version displayed');
 ($code,$out,$err) = invoke('run','examples/rack.sk','baseline','--max-nodes','2');
 is($code,3,'resource error distinct');
 ($code,$out,$err) = invoke('run','examples/rack.sk','baseline','--backend','other');
