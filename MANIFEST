@@ -1,5 +1,7 @@
 .gitattributes
+.github/dependabot.yml
 .github/workflows/check.yml
+.github/workflows/pages.yml
 .gitignore
 LICENSE
 MANIFEST
@@ -114,6 +116,7 @@ t/43-certificate-adversary.t
 t/44-stochastic-algebra.t
 t/45-parser-properties.t
 t/46-audit-regressions.t
+t/47-package.t
 tools/accept.pl
 tools/bench.pl
 tools/campaign.pl
