@@ -45,7 +45,10 @@ perl tools/accept.pl --out evidence/acceptance.json
 perl tools/package.pl
 ```
 
-The manifest reserves the acceptance receipt before its generation. Packaging
+The manifest reserves the acceptance receipt before its generation. Normal
+packaging refuses a stale manifest without editing the source or staging a new
+archive. Refresh the manifest and regenerate the receipt in the order above.
+Packaging
 includes source and evidence, excludes runtime state, assigns fixed archive
 member metadata, and verifies each archived byte against its source hash.
 The gzip container itself is not promised byte-identical across Perl versions.

@@ -31,11 +31,14 @@ push @files,'MANIFEST' unless grep { $_ eq 'MANIFEST' } @files;
 push @files,'evidence/acceptance.json' unless grep { $_ eq 'evidence/acceptance.json' } @files;
 my %seen;
 @files=sort grep { !$seen{$_}++ } @files;
-write_text('MANIFEST',join("\n",@files)."\n");
+my $manifest = join("\n", @files) . "\n";
 if ($manifest_only) {
+    write_text('MANIFEST', $manifest);
     print "MANIFEST contains " . scalar(@files) . " files.\n";
     exit 0;
 }
+die "MANIFEST is out of date; run perl tools/package.pl --manifest, then regenerate the acceptance receipt\n"
+    unless -f 'MANIFEST' && read_text('MANIFEST') eq $manifest;
 my $prefix="Skein-$Skein::VERSION";
 my $archive=Archive::Tar->new;
 my @records;
