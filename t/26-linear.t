@@ -27,4 +27,15 @@ for my $n (2 .. 5) {
     } 0 .. $n-1];
     is_deeply(strings(multiply($hilbert,inverse($hilbert))), strings(identity($n)), 'ill-conditioned Hilbert inverse stays exact');
 }
+my $solve_identity = identity(128);
+my @rhs = 1 .. 128;
+my $boundary_solution = eval { solve($solve_identity, \@rhs) };
+is_deeply($boundary_solution && [map { text($_) } @$boundary_solution],
+    [map { "$_" } @rhs], 'solve retains the input dimension limit after augmenting');
+
+my $inverse_identity = identity(65);
+my $boundary_inverse = eval { inverse($inverse_identity) };
+is_deeply($boundary_inverse && strings($boundary_inverse), strings($inverse_identity),
+    'inverse retains the input dimension limit after augmenting');
+
 done_testing;

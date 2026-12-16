@@ -94,9 +94,14 @@ sub scale_matrix {
 
 sub rref {
     my ($input, %options) = @_;
-    my $a = matrix($input);
+    return _rref(matrix($input), $options{pivot_columns});
+}
+
+# Internally constructed augmented matrices have already passed the input limit.
+sub _rref {
+    my ($a, $pivot_columns) = @_;
     my $columns = @$a ? scalar @{$a->[0]} : 0;
-    my $pivot_columns = $options{pivot_columns} // $columns;
+    $pivot_columns //= $columns;
     integer($pivot_columns, 'pivot column count', 0, $columns);
     my @pivots;
     my $row = 0;
@@ -135,7 +140,7 @@ sub solve {
     die "linear right-hand side dimension mismatch\n" unless @$rhs == @$a;
     my $columns = @$a ? scalar @{$a->[0]} : 0;
     my $augmented = [map { [@{$a->[$_]}, rat($rhs->[$_])] } 0 .. $#$a];
-    my $reduced = rref($augmented, pivot_columns => $columns);
+    my $reduced = _rref($augmented, $columns);
     for my $row (@{$reduced->{matrix}}) {
         my $all_zero = 1;
         for my $column (0 .. $columns - 1) {
@@ -162,7 +167,7 @@ sub inverse {
     return [] unless @$a;
     my $identity = identity(scalar @$a);
     my $augmented = [map { [@{$a->[$_]}, @{$identity->[$_]}] } 0 .. $#$a];
-    my $reduced = rref($augmented, pivot_columns => scalar @$a);
+    my $reduced = _rref($augmented, scalar @$a);
     die "singular matrix\n" unless $reduced->{rank} == @$a;
     my $inverse = [map { [@$_[scalar(@$a) .. 2 * @$a - 1]] } @{$reduced->{matrix}}];
     my $product = multiply($a, $inverse);
