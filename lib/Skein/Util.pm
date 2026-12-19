@@ -43,8 +43,12 @@ sub write_text {
     my ($path, $data) = @_;
     die "output must be text\n" if ref($data) || !defined($data);
     my $dir = dirname($path);
-    make_path($dir) unless -d $dir;
-    my ($file, $temp) = tempfile('.skein-XXXXXXXX', DIR => $dir, UNLINK => 0);
+    eval { make_path($dir) unless -d $dir; 1 }
+        or die "cannot create output directory $dir for $path: " . _reason($@);
+    die "cannot write output $path: is a directory\n" if -d $path;
+    my ($file, $temp);
+    eval { ($file, $temp) = tempfile('.skein-XXXXXXXX', DIR => $dir, UNLINK => 0); 1 }
+        or die "cannot create temporary output file in $dir for $path: " . _reason($@);
     binmode $file, ':raw';
     my $ok = eval {
         print {$file} encode('UTF-8', $data, FB_CROAK)
@@ -60,6 +64,14 @@ sub write_text {
         die $error;
     }
     return $path;
+}
+
+sub _reason {
+    my ($error) = @_;
+    $error = 'unknown error' unless defined $error && length $error;
+    $error =~ s/ at \S+ line \d+\.?\n?\z//;
+    $error .= "\n" unless $error =~ /\n\z/;
+    return $error;
 }
 
 sub write_json {
