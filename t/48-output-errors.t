@@ -4,6 +4,7 @@ use Test::More;
 use File::Temp qw(tempdir);
 use File::Spec;
 use File::Path qw(make_path);
+use Skein::CLI;
 
 my $dir = tempdir(CLEANUP => 1);
 my $blocker = File::Spec->catfile($dir, 'blocker');
@@ -15,13 +16,16 @@ make_path($existing);
 
 sub invoke {
     my (@arguments) = @_;
-    my $stderr_file = File::Spec->catfile($dir, 'stderr.txt');
-    my $quoted = join ' ', map { my $a = $_; $a =~ s/'/'\\\\''/g; "'$a'" } @arguments;
-    my $status = system("$^X -Ilib bin/skein $quoted > /dev/null 2> '$stderr_file'") >> 8;
-    open my $err, '<', $stderr_file or die $!;
-    my $stderr = do { local $/; <$err> };
-    close $err;
-    return ($status, $stderr // '');
+    my ($stdout, $stderr) = ('', '');
+    open my $out, '>', \$stdout or die $!;
+    open my $err, '>', \$stderr or die $!;
+    my $status;
+    {
+        local *STDOUT = $out;
+        local *STDERR = $err;
+        $status = Skein::CLI->main(\@arguments);
+    }
+    return ($status, $stderr);
 }
 
 my $under_file = File::Spec->catfile($blocker, 'out.json');
