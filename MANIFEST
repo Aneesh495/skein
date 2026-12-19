@@ -117,6 +117,7 @@ t/44-stochastic-algebra.t
 t/45-parser-properties.t
 t/46-audit-regressions.t
 t/47-package.t
+t/48-output-errors.t
 tools/accept.pl
 tools/bench.pl
 tools/campaign.pl
