@@ -10,6 +10,10 @@ use Skein::Campaign;
 use Skein::Util qw(write_json);
 $|=1;
 chdir "$FindBin::Bin/.." or die "cannot enter project: $!\n";
+if (grep { $_ eq '--help' || $_ eq '-h' } @ARGV) {
+    print "Usage: perl tools/campaign.pl [--cases N --families N --seed S --out FILE]\n";
+    exit 0;
+}
 
 my %options = (cases => 128,functions => 256,families => 1024,seed => 'skein.acceptance/1',
     out => '.runtime/campaign.json');

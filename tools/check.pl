@@ -9,6 +9,10 @@ use Skein::Util qw(write_json);
 
 $|=1;
 chdir "$FindBin::Bin/.." or die "cannot enter project: $!\n";
+if (grep { $_ eq '--help' || $_ eq '-h' } @ARGV) {
+    print "Usage: perl tools/check.pl\n";
+    exit 0;
+}
 my $lint = Skein::Acceptance->lint;
 my $tests = Skein::Acceptance->tests;
 my $examples = Skein::Acceptance->examples;

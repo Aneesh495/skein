@@ -10,6 +10,10 @@ use Skein::Util qw(write_json);
 
 $|=1;
 chdir "$FindBin::Bin/.." or die "cannot enter project: $!\n";
+if (grep { $_ eq '--help' || $_ eq '-h' } @ARGV) {
+    print "Usage: perl tools/accept.pl [--cases N] [--families N] [--repetitions N] [--seed S] [--out FILE]\n";
+    exit 0;
+}
 my %options=(out=>'.runtime/acceptance.json',cases=>128,families=>2048,repetitions=>3);
 GetOptions('out=s'=>\$options{out},'cases=i'=>\$options{cases},'families=i'=>\$options{families},
     'repetitions=i'=>\$options{repetitions},'seed=s'=>\$options{seed}) or die "invalid acceptance options\n";
