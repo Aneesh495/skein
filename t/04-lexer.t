@@ -21,4 +21,12 @@ for my $source ('@', '"unterminated', '"bad\\q"') {
 }
 ok(!eval { Skein::Lexer->new('a b', max_tokens => 1)->tokens; 1 }, 'token limit');
 ok(!eval { Skein::Lexer->new('abcdef', max_chars => 2); 1 }, 'source limit');
+for my $newline ("\n", "\r\n", "\r") {
+    my $items = Skein::Lexer->new("# comment${newline}noise x ~ 1/2;${newline}  node y = x;")->tokens;
+    my ($node) = grep { $_->{value} eq 'node' } @$items;
+    is_deeply([$items->[0]{value}, $items->[0]{line}, $items->[0]{column}],
+        ['noise', 2, 1], 'comment ends at each supported newline');
+    is_deeply([$node ? @{$node}{qw(line column)} : ()], [3, 3],
+        'newline advances one physical line');
+}
 done_testing;

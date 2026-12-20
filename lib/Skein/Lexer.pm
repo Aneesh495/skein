@@ -25,7 +25,7 @@ sub new {
 sub _consume {
     my ($self, $length) = @_;
     my $part = substr($self->{source}, $self->{position}, $length);
-    my @lines = split /\n/, $part, -1;
+    my @lines = split /\r\n|[\r\n]/, $part, -1;
     if (@lines > 1) {
         $self->{line} += @lines - 1;
         $self->{column} = 1 + length($lines[-1]);
@@ -51,7 +51,7 @@ sub _scan {
             $self->_consume(length($1));
             next;
         }
-        if ($rest =~ /\A(\#[^\n]*)/) {
+        if ($rest =~ /\A(\#[^\r\n]*)/) {
             $self->_consume(length($1));
             next;
         }
