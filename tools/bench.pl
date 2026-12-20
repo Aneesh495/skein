@@ -9,6 +9,10 @@ use Skein::Benchmark;
 use Skein::Util qw(write_json);
 $|=1;
 chdir "$FindBin::Bin/.." or die "cannot enter project: $!\n";
+if (grep { $_ eq '--help' || $_ eq '-h' } @ARGV) {
+    print "Usage: perl tools/bench.pl [--size N] [--repetitions N] [--max-nodes N] [--out FILE]\n";
+    exit 0;
+}
 
 my %options = (size => 256,repetitions => 3,max_nodes => 100_000,out => '.runtime/benchmark.json');
 GetOptions('size=i' => \$options{size},'repetitions=i' => \$options{repetitions},

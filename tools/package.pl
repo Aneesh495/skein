@@ -16,6 +16,10 @@ use Skein::Util qw(read_text write_text write_json);
 
 $|=1;
 chdir "$FindBin::Bin/.." or die "cannot enter project: $!\n";
+if (grep { $_ eq '--help' || $_ eq '-h' } @ARGV) {
+    print "Usage: perl tools/package.pl [--manifest]\n";
+    exit 0;
+}
 my $manifest_only=0;
 GetOptions('manifest'=>\$manifest_only) or die "invalid package option\n";
 die "unexpected positional arguments\n" if @ARGV;

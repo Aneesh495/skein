@@ -14,6 +14,10 @@ use Skein::Evidence;
 use Skein::Util qw(decode_json_file write_json);
 
 $|=1;
+if (grep { $_ eq '--help' || $_ eq '-h' } @ARGV) {
+    print "Usage: perl tools/fresh.pl\n";
+    exit 0;
+}
 my $root=File::Spec->rel2abs("$FindBin::Bin/..");
 my $source=Skein::Evidence->source_manifest($root);
 my $previous=getcwd;
