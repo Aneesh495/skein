@@ -118,6 +118,7 @@ t/45-parser-properties.t
 t/46-audit-regressions.t
 t/47-package.t
 t/48-output-errors.t
+t/49-tool-help.t
 t/49-unknown-command.t
 tools/accept.pl
 tools/bench.pl
