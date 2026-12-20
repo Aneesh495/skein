@@ -169,6 +169,12 @@ sub _run {
         print $lines . "Three inference implementations agree. Report: $output\n";
         return;
     }
+    my %known = map { $_ => 1 } qw(
+        check run explain cuts importance polynomial spectrum plan bounds policy
+        sample order certificate verify compare effect mission network source
+        markov report dot export
+    );
+    die "unknown command '$command'; use --help\n" unless $known{$command};
     my $path = shift @$arguments;
     die "missing input path\n" unless defined $path;
     if ($command eq 'mission') {
