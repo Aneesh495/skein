@@ -88,7 +88,7 @@ HELP
 
 sub _options {
     my ($arguments) = @_;
-    my %options = (backend => 'bdd', seed => 1, samples => 1000, max_nodes => 250_000);
+    my %options = (seed => 1, samples => 1000, max_nodes => 250_000);
     Getopt::Long::Configure(qw(no_auto_abbrev no_ignore_case permute));
     my $ok = GetOptionsFromArray($arguments,
         'help' => \$options{help}, 'version' => \$options{version},
@@ -341,6 +341,9 @@ sub main {
     my $ok = eval {
         my $options = _options(\@arguments);
         $command = $arguments[0] // 'help';
+        die "--backend is only valid with run\n"
+            if defined($options->{backend}) && $command ne 'run';
+        $options->{backend} //= 'bdd';
         $class->_run(\@arguments, $options);
         1;
     };
