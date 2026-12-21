@@ -92,4 +92,13 @@ my $status=$?;
 chdir $previous or die $!;
 is($status,0,'real CLI process works from another directory');
 like($process_output,qr/2599\/250000/,'real CLI process computes baseline');
+for my $args (
+    ['check','examples/rack.sk','--backend','factor'],
+    ['--backend=bdd','plan','examples/rack.sk','--budget','11'],
+    ['sample','examples/rack.sk','--backend','oracle']) {
+    my ($status,$stdout,$stderr)=invoke(@$args);
+    is($status,2,'non-run command rejects explicit backend');
+    is($stdout,'','unused backend produces no result');
+    like($stderr,qr/--backend is only valid with run/,'diagnostic names the valid command');
+}
 done_testing;
