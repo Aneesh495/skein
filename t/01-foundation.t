@@ -36,6 +36,17 @@ for my $bad ('-1/10', '11/10') {
 is(decimal('1/8'), '0.125', 'decimal display');
 ok(!eval { divr(1, 0); 1 }, 'reject zero denominator');
 is(integer(12, 'count', 0, 20), 12, 'validated integer');
+{
+    my @warnings;
+    local $SIG{__WARN__} = sub { push @warnings, @_ };
+    for my $bad ("\x{0662}", "1\x{0662}", "\x{FF12}") {
+        my $ok = eval { integer($bad, 'count', 0, 20); 1 };
+        ok(!$ok, 'reject non-ASCII digit before numeric conversion');
+        like($@, qr/invalid count/, 'reports invalid count');
+    }
+    is_deeply(\@warnings, [], 'invalid digit syntax produces no numeric warning');
+}
+is(integer('002', 'count', 0, 20), 2, 'ASCII leading zeroes still accepted');
 ok(!eval { integer('1.2'); 1 }, 'reject fractional limit');
 is(boolean(1), 1, 'boolean');
 ok(!eval { boolean(2); 1 }, 'reject invalid boolean');
