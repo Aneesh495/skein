@@ -102,7 +102,7 @@ sub integer {
     $min //= 0;
     $max //= 1_000_000_000;
     die "invalid $what\n" unless defined($value) && !ref($value)
-        && $value =~ /\A\d+\z/ && length($value) <= 16
+        && $value =~ /\A[0-9]+\z/ && length($value) <= 16
         && $value >= $min && $value <= $max;
     return 0 + $value;
 }
