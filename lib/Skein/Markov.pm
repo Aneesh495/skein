@@ -50,7 +50,7 @@ sub _distribution {
         @values = map { probability($_) } @$input;
     } elsif (ref($input) eq 'HASH') {
         die "unknown Markov initial state\n" if grep { !exists $self->{index}{$_} } keys %$input;
-        @values = map { probability($input->{$_} // 0) } @{$self->{states}};
+        @values = map { probability(exists($input->{$_}) ? $input->{$_} : 0) } @{$self->{states}};
     } else {
         die "invalid Markov initial distribution\n";
     }
@@ -139,7 +139,7 @@ sub expected_reward {
     integer($steps, 'Markov reward horizon', 0, $self->{max_steps});
     die "rewards must be a state object\n" unless ref($rewards) eq 'HASH';
     die "reward names an unknown state\n" if grep { !exists $self->{index}{$_} } keys %$rewards;
-    my @reward = map { rat($rewards->{$_} // 0) } @{$self->{states}};
+    my @reward = map { rat(exists($rewards->{$_}) ? $rewards->{$_} : 0) } @{$self->{states}};
     my $values = $self->_distribution($initial);
     my $total = zero();
     my @rows;
