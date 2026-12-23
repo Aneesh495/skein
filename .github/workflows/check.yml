@@ -55,3 +55,60 @@ jobs:
           die "benchmark failed: $?\n" if $?;
           system($^X, 'tools/package.pl');
           die "package failed: $?\n" if $?;
+
+  receipt-candidate:
+    # The portable verification above still requires a checked-in valid
+    # receipt. This independent, read-only helper makes regeneration durable
+    # when a contributor's local acceptance run is interrupted.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: shogo82148/actions-setup-perl@8b574cdc2dffdae49f803204a4f2b716a2fa1db7
+        with:
+          perl-version: '5.40'
+      - name: Check whether the source receipt is already current
+        id: receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          if perl tools/verify.pl; then
+            echo 'refresh=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'refresh=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generate and independently replay a source-bound receipt
+        if: steps.receipt.outputs.refresh == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          perl tools/package.pl --manifest
+          git diff --exit-code -- MANIFEST
+          perl tools/accept.pl --out evidence/acceptance.json
+          perl tools/verify.pl
+          perl tools/package.pl
+          stage="$(mktemp -d)"
+          tar -xzf .runtime/Skein-*.tar.gz -C "$stage"
+          cd "$stage"/Skein-*
+          perl tools/verify.pl
+          perl bin/skein run examples/rack.sk baseline
+          cd "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > .runtime/receipt-head.txt
+          sha256sum evidence/acceptance.json > .runtime/receipt.sha256
+      - name: Retain only the generated receipt and exact source identity
+        if: steps.receipt.outputs.refresh == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: source-receipt-${{ github.event.pull_request.head.sha }}
+          include-hidden-files: true
+          path: |
+            evidence/acceptance.json
+            .runtime/receipt-head.txt
+            .runtime/receipt.sha256
+          if-no-files-found: error
+          retention-days: 7

@@ -32,4 +32,13 @@ is_deeply($sparse->transitions, [
 ], 'public transitions still return the dense matrix');
 is($sparse->first_passage(['c'], 3)->{cumulative}, '1/2', 'sparse first passage removes target mass');
 
+
+my $strict = Skein::Markov->new([qw(a b)], [[1,0],[0,1]]);
+for my $initial ({a=>1,b=>undef}, {a=>undef,b=>1}) {
+    ok(!eval { $strict->distribution(0,$initial); 1 }, 'explicit null probability rejected');
+    ok(!eval { $strict->first_passage(['b'],1,$initial); 1 }, 'null cannot enter first-passage analysis');
+}
+ok(!eval { $strict->expected_reward({a=>undef},1,{a=>1}); 1 }, 'explicit null reward rejected');
+is_deeply($strict->distribution(0,{a=>1}),{a=>'1',b=>'0'},'omitted probability still defaults to zero');
+is($strict->expected_reward({b=>2},1,{a=>1})->{total},'0','omitted reward still defaults to zero');
 done_testing;
