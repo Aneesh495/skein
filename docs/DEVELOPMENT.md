@@ -71,7 +71,15 @@ The installed CLI embeds the complete offline demonstration model.
 Any source, test, doc, workflow, or manifest edit invalidates prior acceptance.
 Finish changes first, regenerate the receipt, then verify it against the exact
 source that will be published. Generated evidence is excluded from the source
-inventory to prevent a circular hash. Preserve raw repetitions and negative
+inventory to prevent a circular hash.
+
+For an owned-repository pull request with a stale receipt, the independent
+`receipt-candidate` CI job regenerates the full default receipt against the
+exact PR head and verifies it again after extracting the source archive.
+Download its source-receipt artifact, compare the supplied head and checksum,
+and verify locally against the unchanged source before committing the receipt.
+The portable verification jobs still reject a stale checked-in receipt; the
+artifact is a candidate, not a substitute for passing CI. Preserve raw repetitions and negative
 resource-bound results. Do not insert claims inferred from a different workload.
 
 CI actions are pinned to official commit revisions. Its scripts use Perl as the
