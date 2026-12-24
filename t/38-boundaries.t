@@ -118,4 +118,19 @@ is(read_text("$dir/unicode.txt"),"雪\n",'UTF-8 boundary round trip');
 write_text("$dir/data.json",'{invalid}');
 rejected('invalid JSON file',sub { decode_json_file("$dir/data.json") },qr/invalid JSON/);
 rejected('file byte bound',sub { read_text("$dir/unicode.txt",1) },qr/byte limit/);
+rejected('directory input',sub { read_text($dir) },qr/regular file/);
+SKIP: {
+    skip 'named pipes are not portable to Windows', 2 if $^O eq 'MSWin32';
+    require POSIX;
+    my $fifo = "$dir/input.fifo";
+    POSIX::mkfifo($fifo,0600);
+    skip 'mkfifo unavailable', 2 unless -p $fifo;
+    local $SIG{ALRM} = sub { die "blocked opening pipe\n" };
+    alarm 2;
+    my $ok = eval { read_text($fifo); 1 };
+    my $failure = $@;
+    alarm 0;
+    ok(!$ok, 'nonregular pipe rejected');
+    like($failure,qr/regular file/,'FIFO rejected before waiting for a writer');
+}
 done_testing;
