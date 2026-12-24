@@ -31,7 +31,14 @@ sub read_text {
     # prevents a named pipe from waiting for a writer before validation.
     my $flags = O_RDONLY;
     $flags |= Fcntl::O_NONBLOCK() unless $^O eq 'MSWin32';
-    sysopen my $file, $path, $flags or die "cannot read $path: $!\n";
+    # Windows refuses to open directory handles through sysopen at all.
+    # Classify that failed open for a consistent diagnostic; the descriptor
+    # check below remains authoritative for all successfully opened inputs.
+    sysopen my $file, $path, $flags or do {
+        my $failure = "$!";
+        die "input must be a regular file: $path\n" if -d $path;
+        die "cannot read $path: $failure\n";
+    };
     die "input must be a regular file: $path\n" unless -f $file;
     binmode $file, ':raw' or die "cannot read $path: $!\n";
     my $data = '';
