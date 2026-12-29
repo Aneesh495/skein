@@ -81,8 +81,18 @@ sub estimate {
     my $denominator = 1 + $z * $z / $count;
     my $center = ($estimate + $z * $z / (2 * $count)) / $denominator;
     my $radius = $z * sqrt($estimate * (1 - $estimate) / $count + $z * $z / (4 * $count * $count)) / $denominator;
+    # At the two degenerate binomial counts the analytic endpoints simplify.
+    # Do not subtract or add independently rounded center/radius values there.
+    my ($lower, $upper) = ($center - $radius, $center + $radius);
+    if ($successes == 0) {
+        $lower = 0;
+        $upper = $z * $z / ($count + $z * $z);
+    } elsif ($successes == $count) {
+        $lower = $count / ($count + $z * $z);
+        $upper = 1;
+    }
     return {samples => $count, successes => $successes, estimate => $estimate,
-        interval_95 => [$center - $radius, $center + $radius],
+        interval_95 => [$lower, $upper],
         interval_method => 'Approximate Wilson interval from independent exact posterior draws.',
         exact_probability => $self->{engine}->solve($query)->{probability},
         noise_counts => \%noise_counts, random_draws => $self->{rng}->draws};
